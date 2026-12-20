@@ -1,32 +1,53 @@
 # Hyperbolic Busemann Evolutionary Algorithm (HBEA)
 
-This repository contains the official MATLAB source code for the **Hyperbolic Busemann Evolutionary Algorithm (HBEA)**.
+This repository provides the MATLAB implementation of **HBEA** and the data for the HV convergence curves in Fig. 5.
 
-> **Paper Title:** An Evolutionary Algorithm Based on Busemann Decomposition in Hyperbolic Space for Many-Objective Optimization  
+> **Paper title:** An Evolutionary Algorithm Based on Busemann Decomposition in Hyperbolic Space for Many-Objective Optimization
 
 ---
 
 ## Abstract
 
-Many-objective evolutionary algorithms have become a primary tool for solving many-objective optimization problems. However, as the number of objectives increases, dominance pressure weakens rapidly, Euclidean neighborhood information loses discriminative power, and reference-vector-based guidance may degrade on irregular Pareto fronts. To address these issues, this paper proposes the Hyperbolic Busemann Evolutionary Algorithm (HBEA), which embeds normalized objective vectors into the Poincaré ball, where hyperbolic geometry enhances directional separation, and constructs a Busemann fingerprint to orthogonally decompose each solution into a convergence component and a distribution component. Based on this decomposition, HBEA performs selection and mating with explicitly separated convergence and diversity guidance, without relying on dense predefined reference vectors. Experimental results on representative benchmarks show that HBEA is highly competitive with existing many-objective evolutionary algorithms while maintaining practical computational cost.
+As the number of objectives increases, dominance pressure weakens, Euclidean neighborhood information can become less discriminative, and guidance based on reference vectors may degrade on irregular Pareto fronts. HBEA maps normalized objective residuals into the Poincaré ball and evaluates each solution at fixed boundary anchors using Busemann functions. It decomposes the resulting fingerprint into a mean component that couples radial position with anchor alignment and a centered component that captures contrasts across anchor responses. These components guide environmental and mating selection. Experiments on the WFG and MaF benchmarks and on combinatorial optimization problems show competitive performance. HBEA achieves the best average Friedman rank for both HV and IGD on WFG and MaF at 10, 15, and 20 objectives.
 
 ## How to Run the Experiment
 
-The HBEA algorithm is implemented to be fully compatible with the **PlatEMO** . To run the algorithm and replicate the results:
+1. Install [PlatEMO 4.13](https://github.com/BIMK/PlatEMO/releases/tag/v4.13) and add it to the MATLAB path. The reported runs used MATLAB R2024a.
+2. Place `HBEA.m` in the PlatEMO multi-objective optimization algorithms directory.
+3. Launch the PlatEMO interface from the MATLAB command window.
 
-1.  Download the [PlatEMO platform](https://github.com/BIMK/PlatEMO) and ensure it is added to your MATLAB path (tested on MATLAB R2024a] and newer).
-2.  Copy the `HBEA.m` file from this repository into the PlatEMO multi-objective optimization algorithms directory. 
-3.  Open MATLAB and run PlatEMO via the command window to open the GUI:
-    ```matlab
-    >> platemo
-    ```
-4.  In the GUI, select **HBEA** from the algorithm list, choose your target benchmark problem, and click `Run`.
+   ```matlab
+   platemo
+   ```
+
+4. Select **HBEA**, choose the test problem and settings, and start the run. HBEA uses a default reference radius of 0.6 and counts initialization toward the evaluation budget. The effective budget is capped at 100,000 evaluations.
+
+For example, the following runs the 20-objective WFG9 configuration used for the HBEA curve in Fig. 5.
+
+```matlab
+rng(20261212,'twister');
+problem = WFG9('M',20,'D',29,'N',210,'maxFE',100000);
+algorithm = HBEA('parameter',{0.6},'save',10,'outputFcn',@(~,~)[]);
+rng(20261212,'twister');
+algorithm.Solve(problem);
+assert(problem.FE == 100000);
+```
+
+## Figure 5 Data
+
+Fig. 5 shows HV curves for nine algorithms on WFG2, WFG6, WFG7, and WFG9 at 10, 15, and 20 objectives. The target population sizes are 220, 240, and 210, respectively, and the decision dimension is `D = M + 9`. Each archived run uses the Twister seed `20261212` for problem construction and resets to the same seed before optimization. All runs end at 100,000 evaluations. HV is evaluated with one million Monte Carlo samples, using the independent seed `20261213 + j` for snapshot `j`, from 1 to 10.
+
+- [Figure5_HV.csv](Figure5_HV.csv) contains the plotted HV values and actual evaluation counts. Group the rows by `Problem`, `M`, and `Algorithm`, then plot `HV` against `FE`.
+- The [WFG2](Figure5_WFG2_Runs.mat), [WFG6](Figure5_WFG6_Runs.mat), [WFG7](Figure5_WFG7_Runs.mat), and [WFG9](Figure5_WFG9_Runs.mat) files each contain 27 runs with 10 saved populations per run. Load the variable `runs` to access the populations, HV values, and seed information. For example, use `load('Figure5_WFG9_Runs.mat','runs')` for WFG9.
+
 ---
 
 ## Citation
-If you use this code or the HBEA algorithm in your research, please cite our paper:
 
-(Note: The full citation and DOI will be updated here once the paper is officially accepted.)
+If you use HBEA or the archived data, please cite the following paper.
+
+Hongwen Xu and Lin Yang. *An Evolutionary Algorithm Based on Busemann Decomposition in Hyperbolic Space for Many-Objective Optimization*. The DOI will be added when available.
 
 ## Contact
-For any questions, please contact Lin Yang at 15765057075@163.com.
+
+For questions about the implementation or data, please contact Lin Yang at 15765057075@163.com.
